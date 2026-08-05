@@ -44,6 +44,10 @@ from superset.mcp_service.semantic_layer.schemas import (
     GetTableResponse,
     SemanticLayerError,
 )
+from superset.mcp_service.semantic_layer.selection import (
+    load_dataset,
+    validate_datasource_selection,
+)
 from superset.mcp_service.utils.cache_utils import get_cache_status_from_result
 from superset.mcp_service.utils.oauth2_utils import build_oauth2_redirect_message
 from superset.mcp_service.utils.query_utils import validate_names
@@ -78,22 +82,10 @@ def _resolve_builtin_dataset(
     request: GetTableRequest,
 ) -> _ResolvedDatasource | SemanticLayerError:
     """Resolve metadata for a built-in dataset."""
-    from sqlalchemy.orm import subqueryload
-
-    from superset.connectors.sqla.models import SqlaTable
-    from superset.daos.dataset import DatasetDAO
-
     dataset_id = request.dataset_id
     assert dataset_id is not None
 
-    with event_logger.log_context(action="mcp.get_table.resolve_dataset"):
-        dataset = DatasetDAO.find_by_id(
-            dataset_id,
-            query_options=[
-                subqueryload(SqlaTable.columns),
-                subqueryload(SqlaTable.metrics),
-            ],
-        )
+    dataset = load_dataset(dataset_id, "mcp.get_table.resolve_dataset")
     if dataset is None:
         return SemanticLayerError.create(
             error=f"No dataset found with id: {dataset_id}.",
@@ -393,20 +385,14 @@ def _validate_datasource_selection(
     request: GetTableRequest,
 ) -> SemanticLayerError | None:
     """Validate that exactly one of dataset_id/view_id was provided."""
-    if request.dataset_id is None and request.view_id is None:
-        return SemanticLayerError.create(
-            error=(
-                "Provide either dataset_id (built-in dataset) or view_id "
-                "(external semantic view). Both are in the list_metrics response."
-            ),
-            error_type="ValidationError",
-        )
-    if request.dataset_id is not None and request.view_id is not None:
-        return SemanticLayerError.create(
-            error="Provide only one of dataset_id or view_id, not both.",
-            error_type="ValidationError",
-        )
-    return None
+    return validate_datasource_selection(
+        request.dataset_id,
+        request.view_id,
+        missing_error=(
+            "Provide either dataset_id (built-in dataset) or view_id "
+            "(external semantic view). Both are in the list_metrics response."
+        ),
+    )
 
 
 @tool(

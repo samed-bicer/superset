@@ -230,6 +230,73 @@ def get_columns_from_model(
     return columns
 
 
+def audit_columns() -> dict[str, ColumnMetadata]:
+    """
+    Build the audit-trail extra columns every listable model exposes.
+
+    Returns a fresh mapping so callers can extend it without mutating shared
+    state.
+    """
+    return {
+        "changed_by": ColumnMetadata(
+            name="changed_by",
+            description="Last modifier username",
+            type="str",
+            is_default=False,
+        ),
+        "changed_by_name": ColumnMetadata(
+            name="changed_by_name",
+            description="Last modifier display name",
+            type="str",
+            is_default=False,
+        ),
+        "changed_on_humanized": ColumnMetadata(
+            name="changed_on_humanized",
+            description="Humanized modification time",
+            type="str",
+            is_default=True,
+        ),
+        "created_by": ColumnMetadata(
+            name="created_by",
+            description="Creator username",
+            type="str",
+            is_default=False,
+        ),
+        "created_by_name": ColumnMetadata(
+            name="created_by_name",
+            description="Creator display name",
+            type="str",
+            is_default=False,
+        ),
+        "created_on_humanized": ColumnMetadata(
+            name="created_on_humanized",
+            description="Humanized creation time",
+            type="str",
+            is_default=False,
+        ),
+    }
+
+
+def certification_columns(resource: str) -> dict[str, ColumnMetadata]:
+    """
+    Build the certification extra columns for *resource* (e.g. ``"chart"``).
+    """
+    return {
+        "certified_by": ColumnMetadata(
+            name="certified_by",
+            description=f"Name of the person who certified this {resource}",
+            type="str",
+            is_default=True,
+        ),
+        "certification_details": ColumnMetadata(
+            name="certification_details",
+            description="Certification details or reason",
+            type="str",
+            is_default=True,
+        ),
+    }
+
+
 # =============================================================================
 # Model Configuration
 # =============================================================================
@@ -261,6 +328,8 @@ CHART_SORTABLE_COLUMNS = [
 ]
 CHART_SEARCH_COLUMNS = ["slice_name", "description"]
 CHART_EXTRA_COLUMNS: dict[str, ColumnMetadata] = {
+    **audit_columns(),
+    **certification_columns("chart"),
     "datasource_name": ColumnMetadata(
         name="datasource_name",
         description="Data source name",
@@ -281,54 +350,6 @@ CHART_EXTRA_COLUMNS: dict[str, ColumnMetadata] = {
         description="Chart form data",
         type="dict",
         is_default=False,
-    ),
-    "changed_by": ColumnMetadata(
-        name="changed_by",
-        description="Last modifier username",
-        type="str",
-        is_default=False,
-    ),
-    "changed_by_name": ColumnMetadata(
-        name="changed_by_name",
-        description="Last modifier display name",
-        type="str",
-        is_default=False,
-    ),
-    "changed_on_humanized": ColumnMetadata(
-        name="changed_on_humanized",
-        description="Humanized modification time",
-        type="str",
-        is_default=True,
-    ),
-    "created_by": ColumnMetadata(
-        name="created_by",
-        description="Creator username",
-        type="str",
-        is_default=False,
-    ),
-    "created_by_name": ColumnMetadata(
-        name="created_by_name",
-        description="Creator display name",
-        type="str",
-        is_default=False,
-    ),
-    "created_on_humanized": ColumnMetadata(
-        name="created_on_humanized",
-        description="Humanized creation time",
-        type="str",
-        is_default=False,
-    ),
-    "certified_by": ColumnMetadata(
-        name="certified_by",
-        description="Name of the person who certified this chart",
-        type="str",
-        is_default=True,
-    ),
-    "certification_details": ColumnMetadata(
-        name="certification_details",
-        description="Certification details or reason",
-        type="str",
-        is_default=True,
     ),
     "tags": ColumnMetadata(
         name="tags", description="Chart tags", type="list", is_default=False
@@ -358,59 +379,13 @@ DATASET_SORTABLE_COLUMNS = [
 ]
 DATASET_SEARCH_COLUMNS = ["table_name", "description"]
 DATASET_EXTRA_COLUMNS: dict[str, ColumnMetadata] = {
+    **audit_columns(),
+    **certification_columns("dataset"),
     "database_name": ColumnMetadata(
         name="database_name",
         description="Database connection name",
         type="str",
         is_default=False,
-    ),
-    "changed_by": ColumnMetadata(
-        name="changed_by",
-        description="Last modifier username",
-        type="str",
-        is_default=False,
-    ),
-    "changed_by_name": ColumnMetadata(
-        name="changed_by_name",
-        description="Last modifier display name",
-        type="str",
-        is_default=False,
-    ),
-    "changed_on_humanized": ColumnMetadata(
-        name="changed_on_humanized",
-        description="Humanized modification time",
-        type="str",
-        is_default=True,
-    ),
-    "created_by": ColumnMetadata(
-        name="created_by",
-        description="Creator username",
-        type="str",
-        is_default=False,
-    ),
-    "created_by_name": ColumnMetadata(
-        name="created_by_name",
-        description="Creator display name",
-        type="str",
-        is_default=False,
-    ),
-    "created_on_humanized": ColumnMetadata(
-        name="created_on_humanized",
-        description="Humanized creation time",
-        type="str",
-        is_default=False,
-    ),
-    "certified_by": ColumnMetadata(
-        name="certified_by",
-        description="Name of the person who certified this dataset",
-        type="str",
-        is_default=True,
-    ),
-    "certification_details": ColumnMetadata(
-        name="certification_details",
-        description="Certification details or reason",
-        type="str",
-        is_default=True,
     ),
     "metrics": ColumnMetadata(
         name="metrics",
@@ -454,44 +429,9 @@ DASHBOARD_SORTABLE_COLUMNS = [
 ]
 DASHBOARD_SEARCH_COLUMNS = ["dashboard_title", "slug"]
 DASHBOARD_EXTRA_COLUMNS: dict[str, ColumnMetadata] = {
+    **audit_columns(),
     "url": ColumnMetadata(
         name="url", description="Dashboard URL", type="str", is_default=True
-    ),
-    "changed_by": ColumnMetadata(
-        name="changed_by",
-        description="Last modifier username",
-        type="str",
-        is_default=False,
-    ),
-    "changed_by_name": ColumnMetadata(
-        name="changed_by_name",
-        description="Last modifier display name",
-        type="str",
-        is_default=False,
-    ),
-    "changed_on_humanized": ColumnMetadata(
-        name="changed_on_humanized",
-        description="Humanized modification time",
-        type="str",
-        is_default=True,
-    ),
-    "created_by": ColumnMetadata(
-        name="created_by",
-        description="Creator username",
-        type="str",
-        is_default=False,
-    ),
-    "created_by_name": ColumnMetadata(
-        name="created_by_name",
-        description="Creator display name",
-        type="str",
-        is_default=False,
-    ),
-    "created_on_humanized": ColumnMetadata(
-        name="created_on_humanized",
-        description="Humanized creation time",
-        type="str",
-        is_default=False,
     ),
     "tags": ColumnMetadata(
         name="tags", description="Dashboard tags", type="list", is_default=False
@@ -528,47 +468,12 @@ DATABASE_SORTABLE_COLUMNS = [
 ]
 DATABASE_SEARCH_COLUMNS = ["database_name"]
 DATABASE_EXTRA_COLUMNS: dict[str, ColumnMetadata] = {
+    **audit_columns(),
     "backend": ColumnMetadata(
         name="backend",
         description="Database backend type (e.g., postgresql, mysql)",
         type="str",
         is_default=True,
-    ),
-    "changed_by": ColumnMetadata(
-        name="changed_by",
-        description="Last modifier username",
-        type="str",
-        is_default=False,
-    ),
-    "changed_by_name": ColumnMetadata(
-        name="changed_by_name",
-        description="Last modifier display name",
-        type="str",
-        is_default=False,
-    ),
-    "changed_on_humanized": ColumnMetadata(
-        name="changed_on_humanized",
-        description="Humanized modification time",
-        type="str",
-        is_default=True,
-    ),
-    "created_by": ColumnMetadata(
-        name="created_by",
-        description="Creator username",
-        type="str",
-        is_default=False,
-    ),
-    "created_by_name": ColumnMetadata(
-        name="created_by_name",
-        description="Creator display name",
-        type="str",
-        is_default=False,
-    ),
-    "created_on_humanized": ColumnMetadata(
-        name="created_on_humanized",
-        description="Humanized creation time",
-        type="str",
-        is_default=False,
     ),
 }
 

@@ -43,6 +43,7 @@ from superset.mcp_service.semantic_layer.schemas import (
     MetricList,
     SemanticLayerError,
 )
+from superset.mcp_service.semantic_layer.selection import load_dataset
 from superset.semantic_layers.models import ColumnMetadata, SemanticView
 
 logger = logging.getLogger(__name__)
@@ -78,25 +79,11 @@ def _collect_builtin_metrics(request: ListMetricsRequest) -> list[MetricInfo]:
 
     from superset.connectors.sqla.models import SqlaTable
 
-    with event_logger.log_context(action="mcp.list_metrics.builtin_query"):
-        if request.dataset_id is not None:
-            from sqlalchemy.orm import subqueryload
-
-            from superset.connectors.sqla.models import SqlaTable
-
-            dataset: SqlaTable | None = DatasetDAO.find_by_id(
-                request.dataset_id,
-                query_options=[
-                    subqueryload(SqlaTable.columns),
-                    subqueryload(SqlaTable.metrics),
-                ],
-            )
-            datasets: list[SqlaTable] = [dataset] if dataset else []
-        else:
-            from sqlalchemy.orm import subqueryload
-
-            from superset.connectors.sqla.models import SqlaTable
-
+    if request.dataset_id is not None:
+        requested = load_dataset(request.dataset_id, "mcp.list_metrics.builtin_query")
+        datasets: list[SqlaTable] = [requested] if requested else []
+    else:
+        with event_logger.log_context(action="mcp.list_metrics.builtin_query"):
             # Use _apply_base_filter with explicit eager loading to avoid
             # N+1 queries when iterating dataset.metrics / dataset.columns.
             query: Query = db.session.query(SqlaTable).options(
