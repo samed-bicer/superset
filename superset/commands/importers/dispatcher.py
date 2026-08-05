@@ -18,7 +18,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any, ClassVar
+from typing import Any, Callable, ClassVar
 
 from marshmallow.exceptions import ValidationError
 
@@ -38,7 +38,7 @@ class BaseImportDispatcherCommand(BaseCommand):
     last because they cannot detect whether the file is theirs.
     """
 
-    command_versions: ClassVar[list[type[BaseCommand]]] = []
+    command_versions: ClassVar[list[Callable[..., BaseCommand]]] = []
 
     def __init__(self, contents: dict[str, str], *args: Any, **kwargs: Any):
         self.contents = contents

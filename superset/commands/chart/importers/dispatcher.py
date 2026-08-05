@@ -17,7 +17,7 @@
 
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import Callable, ClassVar
 
 from superset.commands.base import BaseCommand
 from superset.commands.chart.importers import v1
@@ -32,4 +32,6 @@ class ImportChartsCommand(BaseImportDispatcherCommand):
     until it finds one that matches.
     """
 
-    command_versions: ClassVar[list[type[BaseCommand]]] = [v1.ImportChartsCommand]
+    command_versions: ClassVar[list[Callable[..., BaseCommand]]] = [
+        v1.ImportChartsCommand
+    ]

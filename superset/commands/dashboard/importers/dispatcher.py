@@ -17,7 +17,7 @@
 
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import Callable, ClassVar
 
 from superset.commands.base import BaseCommand
 from superset.commands.dashboard.importers import v0, v1
@@ -33,7 +33,7 @@ class ImportDashboardsCommand(BaseImportDispatcherCommand):
     """
 
     # v0 should be last because the files are not versioned
-    command_versions: ClassVar[list[type[BaseCommand]]] = [
+    command_versions: ClassVar[list[Callable[..., BaseCommand]]] = [
         v1.ImportDashboardsCommand,
         v0.ImportDashboardsCommand,
     ]

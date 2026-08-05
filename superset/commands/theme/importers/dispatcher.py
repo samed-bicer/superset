@@ -17,7 +17,7 @@
 
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import Callable, ClassVar
 
 from superset.commands.base import BaseCommand
 from superset.commands.importers.dispatcher import BaseImportDispatcherCommand
@@ -34,4 +34,6 @@ class ImportThemesCommand(BaseImportDispatcherCommand):
     until it finds one that matches.
     """
 
-    command_versions: ClassVar[list[type[BaseCommand]]] = [ImportThemesCommandV1]
+    command_versions: ClassVar[list[Callable[..., BaseCommand]]] = [
+        ImportThemesCommandV1
+    ]
