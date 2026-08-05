@@ -851,6 +851,11 @@ class DatasetDAO(BaseDAO[SqlaTable]):
             try:
                 engines[database_obj.id] = database_obj.backend
             except Exception:  # noqa: BLE001
+                logger.warning(
+                    "Unable to resolve the backend for database %s",
+                    database_obj.id,
+                    exc_info=True,
+                )
                 engines[database_obj.id] = ""
         return engines
 

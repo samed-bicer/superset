@@ -36,6 +36,7 @@ def _is_local_url(url: str) -> bool:
         parsed = urlparse(url)
         return parsed.hostname in LOCAL_HOSTNAMES if parsed.hostname else True
     except Exception:
+        logger.warning("Unable to parse URL %s; assuming it is local", url)
         return True
 
 
@@ -54,6 +55,11 @@ def get_superset_base_url() -> str:
             return user_friendly_url.rstrip("/")
         return default_url
     except Exception:
+        logger.warning(
+            "Unable to read the configured base URL; falling back to %s",
+            default_url,
+            exc_info=True,
+        )
         return default_url
 
 

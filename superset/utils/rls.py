@@ -17,6 +17,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any, TYPE_CHECKING
 
 from sqlalchemy import and_, or_
@@ -27,6 +28,8 @@ from superset.sql.parse import Table
 if TYPE_CHECKING:
     from superset.models.core import Database
     from superset.sql.parse import BaseSQLStatement
+
+logger = logging.getLogger(__name__)
 
 
 def apply_rls(
@@ -181,6 +184,12 @@ def collect_rls_predicates_for_sql(
             }
         )
     except Exception:
-        # If we can't parse the SQL, return empty list
-        # This ensures RLS application failure doesn't break caching
+        # If we can't parse the SQL, return an empty list; this ensures RLS
+        # application failure doesn't break caching
+        logger.warning(
+            "Unable to compute RLS predicates for database %s; "
+            "the cache key will not be scoped by RLS",
+            database.database_name,
+            exc_info=True,
+        )
         return []

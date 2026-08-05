@@ -88,6 +88,11 @@ def get_physical_table_metadata(
         # Broad exception catch, because there are multiple possible exceptions
         # from different drivers that fall outside CompileError
         except Exception:  # pylint: disable=broad-except
+            logger.warning(
+                "Unable to resolve the type of column %s; reporting it as UNKNOWN",
+                col.get("name"),
+                exc_info=True,
+            )
             col.update(
                 {
                     "type": "UNKNOWN",
