@@ -128,8 +128,10 @@ class UIManifestProcessor:
                 # templates
                 full_manifest = json.load(f)
                 self.manifest = full_manifest.get("entrypoints", {})
-        except Exception:  # pylint: disable=broad-except  # noqa: S110
-            pass
+        except FileNotFoundError:
+            logging.warning("Manifest file %s not found", self.manifest_file)
+        except Exception:  # pylint: disable=broad-except
+            logging.exception("Unable to parse manifest file %s", self.manifest_file)
 
     def get_manifest_files(self, bundle: str, asset_type: str) -> list[str]:
         if self.app and self.app.debug:

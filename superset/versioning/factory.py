@@ -284,6 +284,9 @@ class SkipUnmodifiedPlugin(Plugin):
         try:
             ver_cls = version_class(cls)
         except Exception:  # pylint: disable=broad-except
+            logger.warning(
+                "Unable to resolve the version class for %s", cls, exc_info=True
+            )
             return False
         ver_table = ver_cls.__table__
 
